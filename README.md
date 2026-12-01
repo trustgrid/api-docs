@@ -12,13 +12,21 @@ npm run build
 wrangler pages dev dist
 ```
 
-To publish the build to the stable `pages.dev` URL, stop the local preview and run:
+### Automatic publishing
+
+The **Publish API docs to Cloudflare Pages** workflow builds the site on pushes to `main` and publishes `dist/` to the `trustgrid-api-docs` Direct Upload project. Pull requests do not deploy.
+
+Before merging, set the `CLOUDFLARE_API_TOKEN` repository secret under **Settings → Secrets and variables → Actions**. Use a Cloudflare API token scoped to the Trustgrid account with **Account → Cloudflare Pages → Edit** permission. The workflow already specifies the account ID.
+
+### Manual publishing
+
+To publish manually to the stable `pages.dev` URL, stop the local preview and run:
 
 ```sh
 wrangler pages deploy dist --project-name=trustgrid-api-docs --branch=main
 ```
 
-The Pages project uses Direct Upload; pushing to GitHub does not deploy it. Upload only `dist/`. Pages' single-page fallback serves the reference for direct operation links; keep the artifact free of a top-level `404.html` to retain that fallback. The build preserves `/_spec/index.yaml` and `/_bundle/index.{yaml,json}`. The reference does not send API requests or provide a mock server.
+Upload only `dist/`. Pages' single-page fallback serves the reference for direct operation links; keep the artifact free of a top-level `404.html` to retain that fallback. The build preserves `/_spec/index.yaml` and `/_bundle/index.{yaml,json}`. The reference does not send API requests or provide a mock server.
 
 ## Cut over `apidocs.trustgrid.io`
 
