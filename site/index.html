@@ -11,20 +11,23 @@
   <noscript>JavaScript is needed to browse the reference. <a href="/_spec/index.yaml">Download the OpenAPI specification</a>.</noscript>
   <script type="module">
     import { init } from '/redoc.js';
+    import { restoreLegacyBookmark } from '/legacy-links.js';
 
-    if (location.pathname === '/' && location.hash.startsWith('#tag/')) {
-      const links = await fetch('/legacy-links.json').then(response => response.ok ? response.json() : {}).catch(() => ({}));
-      const path = links[location.hash];
-      if (path) history.replaceState(null, '', path + location.search);
-    }
+    await restoreLegacyBookmark(location, history);
 
-    init('/_bundle/index.json', {
+    const legacyBase = '/legacy-swagger/swagger-2.0';
+    const showLegacy = location.pathname === legacyBase || location.pathname.startsWith(`${legacyBase}/`);
+    const specUrl = showLegacy ? '/_bundle/Legacy%20Swagger/swagger-2.0' : '/_bundle/index';
+    const downloadName = showLegacy ? 'swagger-2.0' : 'index';
+
+    init(`${specUrl}.json`, {
       router: 'history',
+      basePath: showLegacy ? legacyBase : '/',
       disableTelemetry: true,
       apiLogo: { imageUrl: '/trustgrid.svg', href: '/', altText: 'Trustgrid' },
       downloadUrls: [
-        { title: 'index.json', url: '/_bundle/index.json?download' },
-        { title: 'index.yaml', url: '/_bundle/index.yaml?download' },
+        { title: `${downloadName}.json`, url: `${specUrl}.json?download` },
+        { title: `${downloadName}.yaml`, url: `${specUrl}.yaml?download` },
       ],
     }, document.getElementById('reference'));
   </script>
