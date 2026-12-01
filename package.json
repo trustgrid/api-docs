@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-docs.js",
     "test": "node --test"
   },
   "devDependencies": {
-    "yaml": "^2.3.4"
+    "@redocly/cli": "2.86.0",
+    "redoc": "3.2.0",
+    "yaml": "^2.9.1"
   }
 }
