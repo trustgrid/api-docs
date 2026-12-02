@@ -2009,8 +2009,11 @@ paths:
       operationId: updateNodeBGPConfig
       description: |-
         Update the base BGP settings stored in `config._bgp` for a node. This
-        endpoint only updates the top-level BGP fields: `enabled`, `id`, `asn`,
-        and `client`.
+        endpoint updates `enabled`, `id`, `asn`, `client`, and `med`.
+
+        `med` takes precedence over the deprecated `localPreference` alias when
+        both are supplied. Omit both fields to keep the current setting. The
+        node uses 100 when neither field is configured.
 
         Use the peer-group and policy endpoints under `/v2/node/{nodeID}/config/network/bgp/...`
         to manage nested BGP objects without replacing the full structure.
@@ -12722,6 +12725,7 @@ components:
         id: 10.0.0.1
         asn: 65001
         client: false
+        med: 100
         groups:
           - _id: 8b4f2c9e-4d2a-4b8f-9a7c-1e2d3c4b5a6f
             name: upstream-isp
@@ -12768,6 +12772,10 @@ components:
         client:
           description: Whether the local speaker operates in client mode
           type: boolean
+        med:
+          $ref: '#/components/schemas/BGPExportMed'
+        localPreference:
+          $ref: '#/components/schemas/BGPLegacyMed'
         groups:
           description: Configured peer groups
           items:
@@ -12801,6 +12809,10 @@ components:
         client:
           description: Whether the local speaker operates in client mode
           type: boolean
+        med:
+          $ref: '#/components/schemas/BGPExportMed'
+        localPreference:
+          $ref: '#/components/schemas/BGPLegacyMed'
       required:
         - enabled
         - id
@@ -12808,6 +12820,23 @@ components:
         - client
       title: BGPConfigUpdate
       type: object
+    BGPExportMed:
+      description: |-
+        Multi-Exit Discriminator (MED) advertised on all routes exported by the
+        BGP router. A lower value is preferred when the receiving router compares
+        MEDs. The node uses 100 when neither `med` nor `localPreference` is configured.
+      type: integer
+      format: int64
+      minimum: 0
+      maximum: 4294967295
+      example: 100
+    BGPLegacyMed:
+      description: |-
+        Deprecated alias for the exported MED. Use `med`. When both fields are
+        set, `med` takes precedence.
+      deprecated: true
+      allOf:
+        - $ref: '#/components/schemas/BGPExportMed'
     BGPPeerGroup:
       description: BGP peer group persisted on a node
       properties:
