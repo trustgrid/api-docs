@@ -13071,7 +13071,11 @@ components:
           type: object
           properties:
             cluster:
-              description: Export only while the node is the active cluster member when true
+              description: |-
+                Set to `true` on active/standby cluster members to advertise prefixes
+                only while the node is active. With `false`, a standby can advertise
+                routes even though it cannot forward VPN traffic. Traffic sent to
+                the standby can be dropped.
               type: boolean
           required:
             - cluster
@@ -13182,7 +13186,11 @@ components:
       additionalProperties: false
       properties:
         cluster:
-          description: Export only while the node is the active cluster member when true
+          description: |-
+            Set to `true` on active/standby cluster members to advertise prefixes
+            only while the node is active. With `false`, a standby can advertise
+            routes even though it cannot forward VPN traffic. Traffic sent to
+            the standby can be dropped.
           type: boolean
       title: BGPExportPolicyMatch
       type: object
