@@ -116,11 +116,15 @@ describe("BGP schemas", () => {
     );
   });
 
-  it("documents export policy match.cluster and action.prefixes, but not fake match.network fields", () => {
+  it("documents the VPN match network and ordered match prefixes separately from export action prefixes", () => {
     const schema = spec.components.schemas.BGPExportPolicy;
     assert.ok(schema.properties.match.properties.cluster);
-    assert.equal(schema.properties.match.properties.network, undefined);
-    assert.equal(schema.properties.match.properties.prefixes, undefined);
+    assert.equal(schema.properties.match.properties.network.type, "integer");
+    assert.equal(schema.properties.match.properties.prefixes.type, "array");
+    assert.equal(
+      schema.properties.match.properties.prefixes.items.allOf[0].$ref,
+      "#/components/schemas/BGPExportMatchPrefix"
+    );
     assert.equal(
       schema.properties.action.properties.prefixes.items.$ref,
       "#/components/schemas/BGPExportPrefix"

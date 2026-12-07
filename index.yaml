@@ -2009,8 +2009,11 @@ paths:
       operationId: updateNodeBGPConfig
       description: |-
         Update the base BGP settings stored in `config._bgp` for a node. This
-        endpoint only updates the top-level BGP fields: `enabled`, `id`, `asn`,
-        and `client`.
+        endpoint updates `enabled`, `id`, `asn`, `client`, and `med`.
+
+        `med` takes precedence over the deprecated `localPreference` alias when
+        both are supplied. Omit both fields to keep the current setting. The
+        node uses 100 when neither field is configured.
 
         Use the peer-group and policy endpoints under `/v2/node/{nodeID}/config/network/bgp/...`
         to manage nested BGP objects without replacing the full structure.
@@ -2452,6 +2455,236 @@ paths:
       responses:
         '200':
           description: OK
+      tags:
+        - Appliance
+  /v2/node/{nodeID}/config/network/bgp/peer-groups/delete:
+    parameters:
+      - $ref: '#/components/parameters/nodeID'
+    post:
+      summary: Delete selected BGP peer groups
+      operationId: deleteNodeBGPPeerGroups
+      description: |-
+        Remove the groups with the supplied IDs in one update. Unknown IDs are ignored.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                peerGroupIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    pattern: \S
+              required:
+                - peerGroupIds
+      responses:
+        '200':
+          description: OK
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+      tags:
+        - Appliance
+  /v2/node/{nodeID}/config/network/bgp/peer-group/{peerGroupId}/export-policy/{exportPolicyId}/match/match-prefixes:
+    parameters:
+      - $ref: '#/components/parameters/nodeID'
+      - $ref: '#/components/parameters/bgpPeerGroupId'
+      - $ref: '#/components/parameters/bgpExportPolicyId'
+    post:
+      summary: Add a VPN export match prefix
+      operationId: addNodeBGPExportMatchPrefix
+      description: |-
+        Append a prefix to the ordered match list. The first matching entry controls the advertisement.
+        To use match modes, the node must support the `mode` property.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BGPExportMatchPrefix'
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Node or BGP resource not found
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+      tags:
+        - Appliance
+  /v2/node/{nodeID}/config/network/bgp/peer-group/{peerGroupId}/export-policy/{exportPolicyId}/match/match-prefixes/{prefixId}:
+    parameters:
+      - $ref: '#/components/parameters/nodeID'
+      - $ref: '#/components/parameters/bgpPeerGroupId'
+      - $ref: '#/components/parameters/bgpExportPolicyId'
+      - $ref: '#/components/parameters/bgpPrefixId'
+    put:
+      summary: Update a VPN export match prefix
+      operationId: updateNodeBGPExportMatchPrefix
+      description: |-
+        Replace the match entry at its current position. Omit advertised to keep its value or pass null to clear it.
+        To use match modes, the node must support the `mode` property.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BGPExportMatchPrefix'
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Node or BGP resource not found
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+      tags:
+        - Appliance
+    delete:
+      summary: Remove a VPN export match prefix
+      operationId: deleteNodeBGPExportMatchPrefix
+      description: |-
+        Remove this entry from the match list.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Node or BGP resource not found
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+      tags:
+        - Appliance
+  /v2/node/{nodeID}/config/network/bgp/peer-group/{peerGroupId}/export-policy/{exportPolicyId}/match/match-prefixes/{prefixId}/position:
+    parameters:
+      - $ref: '#/components/parameters/nodeID'
+      - $ref: '#/components/parameters/bgpPeerGroupId'
+      - $ref: '#/components/parameters/bgpExportPolicyId'
+      - $ref: '#/components/parameters/bgpPrefixId'
+    put:
+      summary: Move a VPN export match prefix
+      operationId: moveNodeBGPExportMatchPrefix
+      description: |-
+        Move the entry to a one-based position within the current list.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                position:
+                  type: integer
+                  minimum: 1
+              required:
+                - position
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Node or BGP resource not found
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+      tags:
+        - Appliance
+  /v2/node/{nodeID}/config/network/bgp/peer-group/{peerGroupId}/export-policy/{exportPolicyId}/match/network:
+    parameters:
+      - $ref: '#/components/parameters/nodeID'
+      - $ref: '#/components/parameters/bgpPeerGroupId'
+      - $ref: '#/components/parameters/bgpExportPolicyId'
+    put:
+      summary: Set the VPN network for an export match
+      operationId: setNodeBGPExportMatchNetwork
+      description: |-
+        Select an existing VPN network on this node.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                network:
+                  type: integer
+                  minimum: 1
+              required:
+                - network
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Node or BGP resource not found
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
+      tags:
+        - Appliance
+    delete:
+      summary: Clear the VPN network from an export match
+      operationId: clearNodeBGPExportMatchNetwork
+      description: |-
+        Remove the network selection from this export policy.
+
+        ---
+
+        Requires `nodes::configure:network` permission.
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Node or BGP resource not found
+        '422':
+          description: Request validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationFailed'
       tags:
         - Appliance
   /node/{nodeID}/config/services:
@@ -4472,7 +4705,8 @@ paths:
 
         For `event=bgp`, the backend currently supports:
         - `action: get` — return BGP runtime status, peer sessions, learned routes,
-          rejected routes, and advertised prefixes
+          rejected routes, and advertised prefixes. On nodes that support BGP Status Filter,
+          supply `dest` to check selected exports for an IPv4 address or subnet.
         - `action: restart` — restart the BGP service on the node
 
         Add `?wait=1` to block until the node responds (useful for synchronous checks).
@@ -7360,8 +7594,19 @@ paths:
       - $ref: '#/components/parameters/clusterFQDN'
     post:
       summary: Attach a VPN network
+      description: |-
+        Supply name or networkName. Unsupported fields return HTTP 422.
+        Add interfaces with the interface endpoint.
       requestBody:
-        $ref: '#/components/requestBodies/VpnNetworkUpdateModel2'
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/VpnClusterNetworkWrite'
+              anyOf:
+                - required: [name]
+                - required: [networkName]
       responses:
         '200':
           description: OK
@@ -7407,8 +7652,16 @@ paths:
           type: string
     put:
       summary: Update a VPN network
+      description: |-
+        The path selects the network. Unsupported fields return HTTP 422.
+        Add interfaces with the interface endpoint. Re-save this network to publish
+        existing cluster route inventory to member nodes.
       requestBody:
-        $ref: '#/components/requestBodies/VpnNetworkUpdateModel'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VpnClusterNetworkWrite'
       responses:
         '200':
           description: OK
@@ -7503,6 +7756,10 @@ paths:
           type: string
     post:
       summary: Create a VPN export route
+      description: |-
+        Cluster route changes apply to the VPN configuration delivered to member nodes.
+        Read cluster routes at the cluster endpoint. Cluster writes ignore `path`.
+        If a concurrent change causes a validation error, refresh the configuration and retry.
       requestBody:
         $ref: '#/components/requestBodies/VpnRouteUpdateModel'
       responses:
@@ -7540,6 +7797,10 @@ paths:
           type: string
     put:
       summary: Update a VPN export route
+      description: |-
+        Cluster route changes apply to the VPN configuration delivered to member nodes.
+        Read cluster routes at the cluster endpoint. Cluster writes ignore `path`.
+        If a concurrent change causes a validation error, refresh the configuration and retry.
       requestBody:
         $ref: '#/components/requestBodies/VpnRouteUpdateModel'
       responses:
@@ -7578,6 +7839,10 @@ paths:
           type: string
     post:
       summary: Create a VPN import route
+      description: |-
+        Cluster route changes apply to the VPN configuration delivered to member nodes.
+        Read cluster routes at the cluster endpoint. Cluster writes ignore `path`.
+        If a concurrent change causes a validation error, refresh the configuration and retry.
       requestBody:
         $ref: '#/components/requestBodies/VpnRouteUpdateModel'
       responses:
@@ -7615,6 +7880,10 @@ paths:
           type: string
     put:
       summary: Update a VPN import route
+      description: |-
+        Cluster route changes apply to the VPN configuration delivered to member nodes.
+        Read cluster routes at the cluster endpoint. Cluster writes ignore `path`.
+        If a concurrent change causes a validation error, refresh the configuration and retry.
       requestBody:
         $ref: '#/components/requestBodies/VpnRouteUpdateModel'
       responses:
@@ -7666,7 +7935,11 @@ paths:
 
         After creating or updating a VPN interface, push the cluster config for the change to take effect.
       requestBody:
-        $ref: '#/components/requestBodies/VpnInterfaceUpdateModel'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VpnInterfaceCreate'
       responses:
         '200':
           description: OK
@@ -10443,8 +10716,19 @@ paths:
       - $ref: '#/components/parameters/nodeID'
     post:
       summary: Attach a VPN network
+      description: |-
+        Supply name or networkName. Unsupported fields return HTTP 422.
+        Add interfaces with the interface endpoint.
       requestBody:
-        $ref: '#/components/requestBodies/VpnNetworkUpdateModel2'
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/VpnNodeNetworkWrite'
+              anyOf:
+                - required: [name]
+                - required: [networkName]
       responses:
         '200':
           description: OK
@@ -10490,8 +10774,15 @@ paths:
           type: string
     put:
       summary: Update a VPN network
+      description: |-
+        The path selects the network. Unsupported fields return HTTP 422.
+        Add interfaces with the interface endpoint.
       requestBody:
-        $ref: '#/components/requestBodies/VpnNetworkUpdateModel'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VpnNodeNetworkWrite'
       responses:
         '200':
           description: OK
@@ -10749,7 +11040,11 @@ paths:
 
         After creating or updating a VPN interface, push the node config for the change to take effect.
       requestBody:
-        $ref: '#/components/requestBodies/VpnInterfaceUpdateModel'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VpnInterfaceCreate'
       responses:
         '200':
           description: OK
@@ -11524,11 +11819,6 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/VpnDnsUpdateModel'
-    VpnNetworkUpdateModel:
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/VpnNetworkUpdateModel'
     VirtualNetworkDNSRecord:
       content:
         application/json:
@@ -12329,12 +12619,6 @@ components:
           schema:
             $ref: '#/components/schemas/Volume'
       description: Volume
-    VpnNetworkUpdateModel2:
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/VpnNetworkUpdateModel'
-      required: true
     VirtualNetworkAuthorizationGroup:
       content:
         application/json:
@@ -12722,6 +13006,7 @@ components:
         id: 10.0.0.1
         asn: 65001
         client: false
+        med: 100
         groups:
           - _id: 8b4f2c9e-4d2a-4b8f-9a7c-1e2d3c4b5a6f
             name: upstream-isp
@@ -12756,7 +13041,8 @@ components:
           description: Whether BGP is enabled on the node
           type: boolean
         id:
-          description: Router ID for the local BGP speaker
+          format: ipv4
+          description: IPv4 router ID for the local BGP speaker
           example: 10.0.0.1
           type: string
         asn:
@@ -12768,6 +13054,10 @@ components:
         client:
           description: Whether the local speaker operates in client mode
           type: boolean
+        med:
+          $ref: '#/components/schemas/BGPExportMed'
+        localPreference:
+          $ref: '#/components/schemas/BGPLegacyMed'
         groups:
           description: Configured peer groups
           items:
@@ -12789,7 +13079,8 @@ components:
           description: Whether BGP is enabled on the node
           type: boolean
         id:
-          description: Router ID for the local BGP speaker
+          format: ipv4
+          description: IPv4 router ID for the local BGP speaker
           example: 10.0.0.1
           type: string
         asn:
@@ -12801,6 +13092,10 @@ components:
         client:
           description: Whether the local speaker operates in client mode
           type: boolean
+        med:
+          $ref: '#/components/schemas/BGPExportMed'
+        localPreference:
+          $ref: '#/components/schemas/BGPLegacyMed'
       required:
         - enabled
         - id
@@ -12808,6 +13103,25 @@ components:
         - client
       title: BGPConfigUpdate
       type: object
+    BGPExportMed:
+      description: |-
+        Multi-Exit Discriminator (MED) advertised on all routes exported by the
+        BGP router. Use an unsigned 32-bit integer. When the receiving router
+        compares MEDs, it prefers the lower value. The node uses 100 when
+        neither `med` nor `localPreference` is configured.
+      type: integer
+      format: int64
+      minimum: 0
+      example: 100
+    BGPLegacyMed:
+      description: |-
+        Deprecated alias for the exported MED. Use `med`. When both fields are
+        set, `med` takes precedence. This field accepts signed and unsigned 32-bit
+        integers. On write, the API converts a negative value to its unsigned
+        32-bit equivalent.
+      deprecated: true
+      type: integer
+      format: int64
     BGPPeerGroup:
       description: BGP peer group persisted on a node
       properties:
@@ -12843,6 +13157,7 @@ components:
       additionalProperties: false
       properties:
         name:
+          pattern: '\S'
           description: Unique peer group name
           example: upstream-isp
           type: string
@@ -12885,6 +13200,7 @@ components:
       additionalProperties: false
       properties:
         name:
+          pattern: '\S'
           description: Peer name
           example: isp-router-1
           type: string
@@ -12911,6 +13227,7 @@ components:
       additionalProperties: false
       properties:
         name:
+          pattern: '\S'
           description: Peer name
           example: isp-router-1
           type: string
@@ -13056,6 +13373,36 @@ components:
         - prefix
       title: BGPImportPrefixUpdate
       type: object
+    BGPExportMatchPrefix:
+      type: object
+      properties:
+        prefix:
+          type: string
+          description: IPv4 CIDR to match. Use /0 for 0.0.0.0.
+        mode:
+          type: string
+          description: Exact matches and advertises only the configured prefix. The other modes also match more-specific
+            routes. Configured advertises the configured prefix, matched advertises each matching route, and combined
+            advertises both. Set mode to null to clear an explicit mode.
+          enum:
+            - exact
+            - configured
+            - matched
+            - combined
+            - null
+          nullable: true
+        exact:
+          type: boolean
+          description: Legacy mode selector. Without an explicit mode, false selects configured and true or omission
+            selects exact.
+        advertised:
+          type: string
+          description: Optional IPv4 CIDR advertised in place of the prefixes selected by the mode.
+          nullable: true
+        description:
+          type: string
+      required:
+        - prefix
     BGPExportPolicy:
       description: Export policy persisted on a BGP peer group
       properties:
@@ -13070,8 +13417,28 @@ components:
         match:
           type: object
           properties:
+            network:
+              type: integer
+              description: VPN network ID selected for this match.
+            prefixes:
+              type: array
+              description: Ordered VPN route match entries.
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/BGPExportMatchPrefix'
+                  - type: object
+                    properties:
+                      _id:
+                        type: string
+                        description: Match entry ID.
+                    required:
+                      - _id
             cluster:
-              description: Export only while the node is the active cluster member when true
+              description: |-
+                Set to `true` on active/standby cluster members to advertise prefixes
+                only while the node is active. With `false`, a standby can advertise
+                routes even though it cannot forward VPN traffic. Traffic sent to
+                the standby can be dropped.
               type: boolean
           required:
             - cluster
@@ -13182,7 +13549,11 @@ components:
       additionalProperties: false
       properties:
         cluster:
-          description: Export only while the node is the active cluster member when true
+          description: |-
+            Set to `true` on active/standby cluster members to advertise prefixes
+            only while the node is active. With `false`, a standby can advertise
+            routes even though it cannot forward VPN traffic. Traffic sent to
+            the standby can be dropped.
           type: boolean
       title: BGPExportPolicyMatch
       type: object
@@ -13595,6 +13966,11 @@ components:
               type: string
               enum:
                 - bgp
+            dest:
+              type: string
+              description: |-
+                Check selected exports for this IPv4 address or subnet. This filter applies only
+                to nodes that support BGP Status Filter. Omit it for unfiltered status.
             action:
               description: Retrieve BGP runtime status from the node
               type: string
@@ -13736,11 +14112,21 @@ components:
           required:
             - router
             - peers
+        filters:
+          type: object
+          properties:
+            destination:
+              type: string
+              description: Destination checked by the node.
+        noMatch:
+          type: boolean
+          description: True when no selected export covers the destination.
+        reason:
+          type: string
+          description: Reason the request failed, when supplied.
         error:
           description: Error returned when runtime BGP status cannot be fetched
           type: string
-      required:
-        - router
       title: NodeTriggerBGPGetResponse
       type: object
     ConnectorConfig:
@@ -16908,11 +17294,11 @@ components:
           $ref: '#/components/schemas/VpnClusterDnsModel'
         exportRoutes:
           items:
-            $ref: '#/components/schemas/VpnNodeRouteModel'
+            $ref: '#/components/schemas/VpnClusterRouteModel'
           type: array
         importRoutes:
           items:
-            $ref: '#/components/schemas/VpnNodeRouteModel'
+            $ref: '#/components/schemas/VpnClusterRouteModel'
           type: array
         interfaces:
           items:
@@ -16981,6 +17367,25 @@ components:
                 type: string
           type: array
       type: object
+    VpnInterfaceCreate:
+      description: Supply interfaceName or name as a nonblank string. If both are present they must match. Leading
+        and trailing whitespace is trimmed.
+      allOf:
+        - $ref: '#/components/schemas/VpnInterfaceUpdateModel'
+        - type: object
+          properties:
+            interfaceName:
+              type: string
+              pattern: '\S'
+            name:
+              type: string
+              pattern: '\S'
+              description: Alias for interfaceName.
+      anyOf:
+        - required:
+            - interfaceName
+        - required:
+            - name
     VpnInterfaceUpdateModel:
       properties:
         inDefaultRoute:
@@ -17024,6 +17429,47 @@ components:
             type: object
           type: array
       type: object
+    VpnClusterNetworkWrite:
+      type: object
+      properties:
+        networkName:
+          type: string
+          description: VPN network name.
+        name:
+          type: string
+          description: Alias for networkName. Takes precedence on create.
+        route:
+          type: string
+          description: VPN network route.
+        forwarding:
+          type: boolean
+          description: Enable forwarding.
+        ip:
+          type: string
+          description: Accepted for compatibility and ignored for clusters.
+      additionalProperties: false
+    VpnNodeNetworkWrite:
+      type: object
+      properties:
+        networkName:
+          type: string
+          description: VPN network name.
+        name:
+          type: string
+          description: Alias for networkName. Takes precedence on create.
+        route:
+          type: string
+          description: VPN network route.
+        forwarding:
+          type: boolean
+          description: Enable forwarding.
+        ip:
+          type: string
+          description: Management IP address.
+        id:
+          type: integer
+          description: VPN network ID.
+      additionalProperties: false
     VpnNetworkUpdateModel:
       properties:
         ip:
@@ -17219,8 +17665,10 @@ components:
         node:
           type: string
         path:
+          description: Gateway path for a node route. Cluster dynamic route writes ignore this field.
           type: string
         monitors:
+          description: Nonblank monitor IDs must be unique within the route after trimming whitespace.
           items:
             $ref: '#/components/schemas/VirtualNetworkRouteMonitor'
           type: array
