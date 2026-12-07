@@ -13383,12 +13383,13 @@ components:
           type: string
           description: Exact matches and advertises only the configured prefix. The other modes also match more-specific
             routes. Configured advertises the configured prefix, matched advertises each matching route, and combined
-            advertises both.
+            advertises both. Set mode to null to clear an explicit mode.
           enum:
             - exact
             - configured
             - matched
             - combined
+            - null
           nullable: true
         exact:
           type: boolean
@@ -17373,8 +17374,12 @@ components:
         - $ref: '#/components/schemas/VpnInterfaceUpdateModel'
         - type: object
           properties:
+            interfaceName:
+              type: string
+              pattern: '\S'
             name:
               type: string
+              pattern: '\S'
               description: Alias for interfaceName.
       anyOf:
         - required:
