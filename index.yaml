@@ -33,16 +33,6 @@ info:
     Tokens are obtained via the Trustgrid portal or programmatically via service user
     credentials. See [API Access docs](https://docs.trustgrid.io/docs/user-management/api-access/).
 
-    ## Reconnect a node to the control plane
-
-    For a control-plane reconnect, Portal requests a node JWT with scope
-    `node:status` from `/api/nodejwt/{domain}/{nodeID}/node:status`. The
-    `nodes::service:status` and `nodes::remote-execute` permissions each allow
-    this scope. Send a GET to `/event` on the returned gateway host with
-    `destination={nodeFQDN}:status`, `token`, `reconnect=true`, and `timeout=20`.
-    A status of `Reconnected to cloud controller` confirms success. On nodes without
-    `shadow.reported.features.nodeReconnectResult = 1`, `Reconnecting to cloud controller` only acknowledges the request.
-
     ## Permissions
 
     Most endpoints require specific permissions (noted in each endpoint's description).
@@ -2515,7 +2505,7 @@ paths:
       operationId: addNodeBGPExportMatchPrefix
       description: |-
         Append a prefix to the ordered match list. The first matching entry controls the advertisement.
-        Requires `shadow.reported.features.bgpVpnExportPrefixMode` to equal 1.
+        To use match modes, the node must support the `mode` property.
 
         ---
 
@@ -2550,7 +2540,7 @@ paths:
       operationId: updateNodeBGPExportMatchPrefix
       description: |-
         Replace the match entry at its current position. Omit advertised to keep its value or pass null to clear it.
-        Requires `shadow.reported.features.bgpVpnExportPrefixMode` to equal 1.
+        To use match modes, the node must support the `mode` property.
 
         ---
 
@@ -2579,7 +2569,6 @@ paths:
       operationId: deleteNodeBGPExportMatchPrefix
       description: |-
         Remove this entry from the match list.
-        Requires `shadow.reported.features.bgpVpnExportPrefixMode` to equal 1.
 
         ---
 
@@ -2608,7 +2597,6 @@ paths:
       operationId: moveNodeBGPExportMatchPrefix
       description: |-
         Move the entry to a one-based position within the current list.
-        Requires `shadow.reported.features.bgpVpnExportPrefixMode` to equal 1.
 
         ---
 
@@ -2648,7 +2636,6 @@ paths:
       operationId: setNodeBGPExportMatchNetwork
       description: |-
         Select an existing VPN network on this node.
-        Requires `shadow.reported.features.bgpVpnExportPrefixMode` to equal 1.
 
         ---
 
@@ -4718,7 +4705,7 @@ paths:
 
         For `event=bgp`, the backend currently supports:
         - `action: get` — return BGP runtime status, peer sessions, learned routes,
-          rejected routes, and advertised prefixes. On nodes reporting `bgpStatusFilters=1`,
+          rejected routes, and advertised prefixes. On nodes that support BGP Status Filter,
           supply `dest` to check selected exports for an IPv4 address or subnet.
         - `action: restart` — restart the BGP service on the node
 
@@ -13119,22 +13106,22 @@ components:
     BGPExportMed:
       description: |-
         Multi-Exit Discriminator (MED) advertised on all routes exported by the
-        BGP router. A lower value is preferred when the receiving router compares
-        MEDs. The node uses 100 when neither `med` nor `localPreference` is configured.
+        BGP router. Use an unsigned 32-bit integer. When the receiving router
+        compares MEDs, it prefers the lower value. The node uses 100 when
+        neither `med` nor `localPreference` is configured.
       type: integer
       format: int64
       minimum: 0
-      maximum: 4294967295
       example: 100
     BGPLegacyMed:
       description: |-
         Deprecated alias for the exported MED. Use `med`. When both fields are
-        set, `med` takes precedence. Signed legacy values are converted to unsigned 32-bit MEDs on write.
+        set, `med` takes precedence. This field accepts signed and unsigned 32-bit
+        integers. On write, the API converts a negative value to its unsigned
+        32-bit equivalent.
       deprecated: true
       type: integer
       format: int64
-      minimum: -2147483648
-      maximum: 4294967295
     BGPPeerGroup:
       description: BGP peer group persisted on a node
       properties:
@@ -13980,8 +13967,9 @@ components:
                 - bgp
             dest:
               type: string
-              description: Optional IPv4 address or subnet to check against selected exports. Requires shadow.reported.features.bgpStatusFilters
-                = 1. Omit for unfiltered status.
+              description: |-
+                Check selected exports for this IPv4 address or subnet. This filter applies only
+                to nodes that support BGP Status Filter. Omit it for unfiltered status.
             action:
               description: Retrieve BGP runtime status from the node
               type: string
