@@ -679,10 +679,6 @@ paths:
                       description: Additional flow flags as a decimal string
                       example: '40019'
                       type: string
-                    activityID:
-                      description: Threat Intelligence activity ID (if applicable)
-                      example: 9aa2bbc3-4265-475b-b977-c94b1ee25a1f
-                      type: string
                     meta:
                       description: >-
                         Additional metadata about the flow event. Contents vary
@@ -6205,10 +6201,6 @@ paths:
                     flags:
                       description: Additional flow flags as a decimal string
                       example: '40019'
-                      type: string
-                    activityID:
-                      description: Threat Intelligence activity ID (if applicable)
-                      example: 9aa2bbc3-4265-475b-b977-c94b1ee25a1f
                       type: string
                     meta:
                       description: >-
